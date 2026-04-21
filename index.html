@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ecuaciones Clash Royale</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    :root {
+      --bg: #0a0e1a;
+      --card: #151b2e;
+      --card2: #1e2744;
+      --accent: #f0c040;
+      --blue: #4dc8ff;
+      --green: #2ecc71;
+      --red: #e74c3c;
+      --purple: #9b59b6;
+      --text: #f0f0f0;
+      --text2: #7a8ba8
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(ellipse at 50% 0%, rgba(240, 192, 64, .12), transparent 50%), radial-gradient(ellipse at 80% 100%, rgba(77, 200, 255, .06), transparent 40%), radial-gradient(ellipse at 20% 80%, rgba(155, 89, 182, .06), transparent 40%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      overflow-x: hidden
+    }
+
+    .bg-particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden
+    }
+
+    .bg-particles span {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(240, 192, 64, .3);
+      border-radius: 50%;
+      animation: float linear infinite
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) scale(0);
+        opacity: 0
+      }
+
+      10% {
+        opacity: 1
+      }
+
+      90% {
+        opacity: 1
+      }
+
+      100% {
+        transform: translateY(-10vh) scale(1);
+        opacity: 0
+      }
+    }
+
+    .header,
+    .hud,
+    .progress-bar,
+    .game-card {
+      position: relative;
+      z-index: 1
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 12px
+    }
+
+    .header h1 {
+      font-size: 2.2rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #ffd700, #ff8c00, #ff4500);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      text-shadow: 0 0 40px rgba(240, 192, 64, .3);
+      filter: drop-shadow(0 2px 8px rgba(240, 192, 64, .2))
+    }
+
+    .header p {
+      color: var(--text2);
+      font-size: .88rem;
+      margin-top: 4px;
+      letter-spacing: 1px
+    }
+
+    .hud {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 14px;
+      font-size: .82rem;
+      font-weight: 700
+    }
+
+    .hud-item {
+      background: var(--card);
+      border: 1px solid rgba(240, 192, 64, .15);
+      border-radius: 12px;
+      padding: 5px 14px;
+      display: flex;
+      align-items: center;
+      gap: 5px
+    }
+
+    .hud-item.level {
+      border-color: rgba(77, 200, 255, .3);
+      color: var(--blue)
+    }
+
+    .hud-item.pts {
+      border-color: rgba(46, 204, 113, .3);
+      color: var(--green)
+    }
+
+    .hud-item.err {
+      border-color: rgba(231, 76, 60, .3);
+      color: var(--red)
+    }
+
+    .progress-bar {
+      width: 100%;
+      max-width: 540px;
+      height: 6px;
+      background: var(--card2);
+      border-radius: 3px;
+      margin-bottom: 16px;
+      overflow: hidden
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #ff8c00);
+      border-radius: 3px;
+      transition: width .4s
+    }
+
+    .game-card {
+      background: linear-gradient(145deg, #151b2e, #1a2240);
+      border-radius: 20px;
+      padding: 28px 24px;
+      max-width: 540px;
+      width: 100%;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, .5), 0 0 60px rgba(240, 192, 64, .04), inset 0 1px 0 rgba(255, 255, 255, .05);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(240, 192, 64, .08)
+    }
+
+    .game-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #ff4500, var(--accent), var(--blue), var(--purple), #ff4500);
+      background-size: 200% 100%;
+      animation: shimmer 3s linear infinite
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: 200% 0
+      }
+
+      100% {
+        background-position: -200% 0
+      }
+    }
+
+    .level-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: #fff;
+      font-size: .7rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px
+    }
+
+    .equation {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 4px;
+      flex-wrap: wrap
+    }
+
+    .char-img {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .6));
+      transition: transform .3s, filter .3s;
+      border-radius: 10px;
+      border: 2px solid rgba(240, 192, 64, .2);
+      background: linear-gradient(145deg, rgba(30, 39, 68, .8), rgba(21, 27, 46, .8));
+      padding: 2px
+    }
+
+    .char-img:hover {
+      transform: scale(1.18) rotate(-5deg);
+      filter: drop-shadow(0 4px 12px rgba(240, 192, 64, .4));
+      border-color: rgba(240, 192, 64, .5)
+    }
+
+    .op {
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: var(--text2);
+      min-width: 24px;
+      text-align: center
+    }
+
+    .op.sqrt {
+      font-size: 1.1rem;
+      color: var(--purple)
+    }
+
+    .result-num {
+      font-weight: 900;
+      font-size: 1.8rem;
+      color: var(--accent);
+      min-width: 36px;
+      text-align: center
+    }
+
+    .sep {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(240, 192, 64, .15), transparent);
+      margin: 2px 0
+    }
+
+    .q-row {
+      background: linear-gradient(135deg, rgba(240, 192, 64, .06), rgba(77, 200, 255, .06));
+      border-radius: 10px;
+      margin-top: 6px;
+      padding: 2px 0
+    }
+
+    .q-row .result-num {
+      color: var(--blue);
+      animation: pulse 1.5s ease-in-out infinite
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1)
+      }
+
+      50% {
+        transform: scale(1.15)
+      }
+    }
+
+    .prompt {
+      text-align: center;
+      margin: 16px 0 10px;
+      font-weight: 700;
+      font-size: .95rem;
+      color: var(--blue)
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px
+    }
+
+    .opt-btn {
+      background: linear-gradient(145deg, #1e2744, #253158);
+      border: 2px solid rgba(77, 200, 255, .15);
+      border-radius: 14px;
+      padding: 14px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      transition: all .25s;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .2)
+    }
+
+    .opt-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 24px rgba(240, 192, 64, .25), 0 0 16px rgba(240, 192, 64, .1);
+      background: linear-gradient(145deg, #253158, #2d3a6a)
+    }
+
+    .opt-btn.correct {
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      border-color: #2ecc71;
+      color: #fff;
+      animation: pop .5s;
+      box-shadow: 0 4px 20px rgba(46, 204, 113, .5), 0 0 30px rgba(46, 204, 113, .2)
+    }
+
+    .opt-btn.wrong {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      border-color: #e74c3c;
+      color: #fff;
+      animation: shake .5s;
+      box-shadow: 0 4px 20px rgba(231, 76, 60, .5)
+    }
+
+    @keyframes pop {
+      0% {
+        transform: scale(1)
+      }
+
+      50% {
+        transform: scale(1.08)
+      }
+
+      100% {
+        transform: scale(1)
+      }
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0)
+      }
+
+      25% {
+        transform: translateX(-6px)
+      }
+
+      75% {
+        transform: translateX(6px)
+      }
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+      opacity: .55
+    }
+
+    .opt-btn.correct:disabled {
+      opacity: 1
+    }
+
+    .feedback {
+      text-align: center;
+      margin-top: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      min-height: 24px
+    }
+
+    .feedback.ok {
+      color: var(--green)
+    }
+
+    .feedback.nok {
+      color: var(--red)
+    }
+
+    .next-btn {
+      display: none;
+      margin: 14px auto 0;
+      background: linear-gradient(135deg, #ffd700, #ff8c00, #ff6b00);
+      border: none;
+      border-radius: 14px;
+      padding: 12px 32px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #1a1a2e;
+      cursor: pointer;
+      transition: all .3s;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      box-shadow: 0 4px 16px rgba(240, 192, 64, .3)
+    }
+
+    .next-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 28px rgba(240, 192, 64, .5), 0 0 20px rgba(240, 192, 64, .15)
+    }
+
+    .next-btn.show {
+      display: block;
+      animation: pop .5s
+    }
+
+    .end-screen {
+      text-align: center;
+      padding: 30px 16px
+    }
+
+    .end-screen h2 {
+      font-size: 1.8rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), #ff8c00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px
+    }
+
+    .end-screen .big {
+      font-size: 3.5rem;
+      margin: 10px 0
+    }
+
+    .end-screen .grade {
+      font-size: 2.5rem;
+      font-weight: 900;
+      margin: 8px 0
+    }
+
+    .end-screen .grade.a {
+      color: var(--green)
+    }
+
+    .end-screen .grade.b {
+      color: var(--blue)
+    }
+
+    .end-screen .grade.c {
+      color: var(--accent)
+    }
+
+    .end-screen .grade.d {
+      color: var(--red)
+    }
+
+    .end-screen p {
+      color: var(--text2);
+      margin: 6px 0;
+      font-size: .95rem
+    }
+
+    .end-screen .stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--card2);
+      padding: 6px 14px;
+      border-radius: 10px;
+      margin: 4px;
+      font-weight: 700;
+      font-size: .85rem
+    }
+
+    .stars {
+      font-size: 2rem;
+      margin: 8px 0
+    }
+
+    .confetti {
+      position: fixed;
+      pointer-events: none;
+      z-index: 999
+    }
+
+    .start-screen {
+      text-align: center;
+      padding: 30px 20px
+    }
+
+    .start-screen h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 16px
+    }
+
+    .start-screen .chars {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 16px 0;
+      flex-wrap: wrap
+    }
+
+    .start-screen .chars img {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .5))
+    }
+
+    .start-btn {
+      background: linear-gradient(135deg, var(--accent), #ff8c00);
+      border: none;
+      border-radius: 14px;
+      padding: 14px 40px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #1a1a2e;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      transition: all .3s;
+      margin-top: 12px
+    }
+
+    .start-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(240, 192, 64, .4)
+    }
+
+    .info-list {
+      text-align: left;
+      max-width: 320px;
+      margin: 12px auto;
+      font-size: .85rem;
+      color: var(--text2)
+    }
+
+    .info-list li {
+      margin: 4px 0;
+      list-style: none
+    }
+
+    .info-list li::before {
+      content: '⚔️ ';
+      font-size: .8rem
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-particles" id="bgPart"></div>
+  <div class="header">
+    <h1>⚔️ Clash Ecuaciones ⚔️</h1>
+    <p>Resuelve ecuaciones con tropas de Clash Royale</p>
+  </div>
+  <div class="hud">
+    <div class="hud-item level">🏰 Nivel: <b id="lvlTxt">1</b></div>
+    <div class="hud-item">📋 Ronda: <b id="rndTxt">1</b>/12</div>
+    <div class="hud-item pts">✅ Puntos: <b id="ptsTxt">0</b></div>
+    <div class="hud-item err">❌ Fallos: <b id="errTxt">0</b></div>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progBar" style="width:0%"></div>
+  </div>
+  <div class="game-card" id="gameCard"></div>
+  <script>
+    const CDN = 'https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/';
+    const CHARS = [
+      { id: 'knight', name: 'Caballero' }, { id: 'archers', name: 'Arqueras' }, { id: 'giant', name: 'Gigante' },
+      { id: 'musketeer', name: 'Mosquetera' }, { id: 'mini-pekka', name: 'Mini P.E.K.K.A' }, { id: 'prince', name: 'Príncipe' },
+      { id: 'baby-dragon', name: 'Bebé Dragón' }, { id: 'witch', name: 'Bruja' }, { id: 'wizard', name: 'Mago' },
+      { id: 'hog-rider', name: 'Montapuercos' }, { id: 'valkyrie', name: 'Valquiria' }, { id: 'golem', name: 'Golem' },
+      { id: 'pekka', name: 'P.E.K.K.A' }, { id: 'balloon', name: 'Globo' }, { id: 'bowler', name: 'Lanzarrocas' },
+      { id: 'electro-wizard', name: 'Mago Eléctrico' }, { id: 'bandit', name: 'Bandida' }, { id: 'inferno-dragon', name: 'Dragón Infernal' },
+      { id: 'lumberjack', name: 'Leñador' }, { id: 'sparky', name: 'Chispitas' }, { id: 'ice-wizard', name: 'Mago de Hielo' },
+      { id: 'dark-prince', name: 'Príncipe Oscuro' }, { id: 'hunter', name: 'Cazador' }, { id: 'fisherman', name: 'Pescador' }
+    ];
+    const TOTAL = 12;
+    const LEVELS = [
+      { name: 'Principiante', ops: ['+', '+'], rounds: [0, 3], color: '#2ecc71' },
+      { name: 'Aprendiz', ops: ['+', '-'], rounds: [4, 5], color: '#4dc8ff' },
+      { name: 'Constructor', ops: ['+', '×'], rounds: [6, 7], color: '#9b59b6' },
+      { name: 'Maestro', ops: ['×', '÷'], rounds: [8, 9], color: '#e67e22' },
+      { name: 'Legendario', ops: ['×', '÷', '√'], rounds: [10, 11], color: '#e74c3c' }
+    ];
+    let round = 0, pts = 0, errs = 0, solved = false, usedSets = [];
+    function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a }
+    function ri(a, b) { return a + Math.floor(Math.random() * (b - a + 1)) }
+    function getLevel(r) { for (const l of LEVELS) if (r >= l.rounds[0] && r <= l.rounds[1]) return l; return LEVELS[4] }
+    function pick3() {
+      let pool = CHARS.filter((_, i) => !usedSets.includes(i));
+      if (pool.length < 3) { usedSets = []; pool = [...CHARS] }
+      shuffle(pool);
+      const picked = pool.slice(0, 3);
+      picked.forEach(p => { const idx = CHARS.findIndex(c => c.id === p.id); usedSets.push(idx) });
+      return picked;
+    }
+    function imgTag(c) { return `<img class="char-img" src="${CDN}${c.id}.png" alt="${c.name}" title="${c.name}">` }
+
+    function genPuzzle() {
+      const lv = getLevel(round);
+      const chars = pick3();
+      let a, b, c, eqs = [], question, answer;
+      const lvIdx = LEVELS.indexOf(lv);
+      if (lvIdx <= 1) {
+        // Levels 1-2: sums and subtractions, small numbers
+        a = ri(2, 10); b = ri(2, 10); c = ri(2, 10);
+        eqs.push({ items: [chars[0], chars[0], chars[0]], ops: ['+', '+'], res: a * 3 });
+        eqs.push({ items: [chars[0], chars[1], chars[1]], ops: ['+', '+'], res: a + b * 2 });
+        eqs.push({ items: [chars[1], chars[2], chars[2]], ops: ['+', '+'], res: b + c * 2 });
+        if (lvIdx === 0) {
+          question = { items: [chars[2], chars[0]], ops: ['+'], res: '?' }; answer = c + a;
+        } else {
+          if (a > c) { question = { items: [chars[0], chars[2]], ops: ['-'], res: '?' }; answer = a - c; }
+          else { question = { items: [chars[1], chars[2]], ops: ['+'], res: '?' }; answer = b + c; }
+        }
+      } else if (lvIdx === 2) {
+        // Level 3: sums and multiplications
+        a = ri(2, 8); b = ri(2, 8); c = ri(2, 8);
+        eqs.push({ items: [chars[0], chars[0], chars[0]], ops: ['+', '+'], res: a * 3 });
+        eqs.push({ items: [chars[0], chars[1], chars[1]], ops: ['+', '+'], res: a + b * 2 });
+        eqs.push({ items: [chars[1], chars[2], chars[2]], ops: ['+', '+'], res: b + c * 2 });
+        question = { items: [chars[2], chars[0]], ops: ['×'], res: '?' }; answer = c * a;
+      } else if (lvIdx === 3) {
+        // Level 4: multiplication and division
+        c = ri(2, 6); b = ri(2, 6); a = b * c;
+        const d = ri(2, 5);
+        eqs.push({ items: [chars[0], chars[0]], ops: ['+'], res: a * 2 });
+        eqs.push({ items: [chars[0], chars[1]], ops: ['-'], res: a - b });
+        eqs.push({ items: [chars[1], chars[2]], ops: ['×'], res: b * c });
+        question = { items: [chars[0], chars[1]], ops: ['÷'], res: '?' }; answer = a / b;
+        if (!Number.isInteger(answer)) { answer = b * c; question = { items: [chars[1], chars[2]], ops: ['×'], res: '?' }; }
+      } else {
+        // Level 5: includes square root
+        const sq = [4, 9, 16, 25, 36, 49, 64];
+        a = sq[ri(0, sq.length - 1)]; b = Math.sqrt(a); c = ri(2, 8);
+        eqs.push({ items: [chars[0], chars[0]], ops: ['+'], res: a * 2 });
+        eqs.push({ items: [chars[1], chars[1], chars[1]], ops: ['+', '+'], res: c * 3 });
+        eqs.push({ items: [chars[0], chars[1]], ops: ['-'], res: a - c });
+        question = { items: [chars[0]], ops: ['√'], res: '?' }; answer = b;
+      }
+      let choices = new Set([answer]);
+      while (choices.size < 4) { const off = ri(1, 8) * (Math.random() > .5 ? 1 : -1); const v = answer + off; if (v > 0) choices.add(v) }
+      return { equations: eqs, question, answer, choices: shuffle([...choices]), level: lv };
+    }
+    function renderEq(eq, isQ) {
+      let h = `<div class="equation${isQ ? ' q-row' : ''}">`;
+      if (eq.ops[0] === '√') {
+        h += `<span class="op sqrt">√</span>${imgTag(eq.items[0])}<span class="op">=</span><span class="result-num">${eq.res}</span>`;
+      } else {
+        eq.items.forEach((it, i) => { h += imgTag(it); if (i < eq.ops.length) h += `<span class="op">${eq.ops[i]}</span>` });
+        h += `<span class="op">=</span><span class="result-num">${eq.res}</span>`;
+      }
+      return h + '</div>';
+    }
+    function renderPuzzle() {
+      solved = false;
+      const p = genPuzzle();
+      const card = document.getElementById('gameCard');
+      const lv = p.level;
+      let h = `<div class="level-badge" style="background:linear-gradient(135deg,${lv.color},${lv.color}cc)">${lv.name}</div>`;
+      p.equations.forEach((eq, i) => { h += renderEq(eq, false); if (i < p.equations.length - 1) h += '<div class="sep"></div>' });
+      h += '<div class="sep"></div>' + renderEq(p.question, true);
+      h += `<p class="prompt">⚔️ Pulsa en la solución correcta</p><div class="options">`;
+      p.choices.forEach(c => h += `<button class="opt-btn" data-val="${c}" onclick="check(this,${p.answer})">${Number.isInteger(c) ? c : c.toFixed(0)}</button>`);
+      h += `</div><div class="feedback" id="fb"></div><button class="next-btn" id="nxt" onclick="next()">Siguiente ➜</button>`;
+      card.innerHTML = h;
+      document.getElementById('rndTxt').textContent = round + 1;
+      document.getElementById('lvlTxt').textContent = LEVELS.indexOf(lv) + 1;
+      document.getElementById('progBar').style.width = ((round / TOTAL) * 100) + '%';
+    }
+    function check(btn, correct) {
+      if (solved) return;
+      const v = parseFloat(btn.dataset.val), fb = document.getElementById('fb');
+      if (v === correct) {
+        solved = true; btn.classList.add('correct');
+        const base = 10, lvBonus = (LEVELS.indexOf(getLevel(round)) + 1) * 2;
+        pts += base + lvBonus;
+        document.getElementById('ptsTxt').textContent = pts;
+        fb.className = 'feedback ok'; fb.textContent = '🎉 ¡Correcto! +' + (base + lvBonus) + ' pts';
+        document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+        document.getElementById('nxt').classList.add('show');
+        confetti();
+      } else {
+        btn.classList.add('wrong'); btn.disabled = true; errs++;
+        pts -= 2; // Penalización por error (permite negativos)
+        document.getElementById('ptsTxt').textContent = pts;
+        document.getElementById('errTxt').textContent = errs;
+        fb.className = 'feedback nok'; fb.textContent = '✖ Intenta de nuevo... (-2 pts)';
+        setTimeout(() => { btn.classList.remove('wrong'); fb.textContent = '' }, 700);
+      }
+    }
+    function next() { round++; if (round >= TOTAL) { showEnd(); return } renderPuzzle() }
+    function showEnd() {
+      document.getElementById('progBar').style.width = '100%';
+      const maxPts = 184; // Puntuación máxima posible exacta
+      const pct = pts / maxPts;
+      let grade, gc, msg, emoji;
+      if (pct >= .85) { grade = 'A'; gc = 'a'; msg = '¡Leyenda del Clash! 🏆'; emoji = '🏆' }
+      else if (pct >= .65) { grade = 'B'; gc = 'b'; msg = '¡Muy bien, sigue así! 💪'; emoji = '⭐' }
+      else if (pct >= .45) { grade = 'C'; gc = 'c'; msg = 'Buen intento, practica más 📚'; emoji = '👍' }
+      else { grade = 'D'; gc = 'd'; msg = '¡No te rindas, vuelve a intentar! 🔄'; emoji = '💪' }
+      const nota = Math.max(0, Math.min(100, Math.round((pts / maxPts) * 100)));
+      const stars = nota >= 90 ? '⭐⭐⭐' : nota >= 60 ? '⭐⭐' : '⭐';
+      const card = document.getElementById('gameCard');
+      card.innerHTML = `<div class="end-screen">
+    <div class="big">${emoji}</div>
+    <h2>¡Juego Terminado!</h2>
+    <div class="stars">${stars}</div>
+    <div class="grade ${gc}">Nota: ${nota}/100</div>
+    <p>${msg}</p>
+    <div style="margin:12px 0">
+      <span class="stat" style="color:var(--green)">✅ Correctas: ${TOTAL}</span>
+      <span class="stat" style="color:var(--red)">❌ Errores: ${errs}</span>
+      <span class="stat" style="color:var(--accent)">🏅 Puntos: ${pts}/${maxPts}</span>
+    </div>
+    <button class="next-btn show" onclick="restart()" style="margin-top:16px">🔄 Jugar de Nuevo</button>
+  </div>`;
+      confetti(true); setTimeout(() => confetti(true), 600); setTimeout(() => confetti(true), 1200);
+    }
+    function restart() {
+      round = 0; pts = 0; errs = 0; usedSets = [];
+      document.getElementById('ptsTxt').textContent = 0; document.getElementById('errTxt').textContent = 0;
+      renderPuzzle();
+    }
+    function confetti(big) {
+      const n = big ? 80 : 40; const emojis = ['⭐', '✨', '🎉', '🏆', '💎', '👑', '🔥', '⚡'];
+      for (let i = 0; i < n; i++) {
+        const e = document.createElement('div'); e.className = 'confetti';
+        const useEmoji = i % 5 === 0; const sz = ri(8, 16);
+        if (useEmoji) { e.textContent = emojis[ri(0, emojis.length - 1)]; e.style.cssText = `left:${ri(2, 98)}vw;top:-20px;font-size:${ri(16, 28)}px;position:fixed;z-index:999;pointer-events:none` }
+        else { e.style.cssText = `left:${ri(2, 98)}vw;top:-20px;width:${sz}px;height:${sz}px;background:hsl(${ri(0, 360)},90%,60%);border-radius:${ri(0, 2) ? '50%' : ri(0, 1) ? '2px' : '40%'};position:fixed;z-index:999;pointer-events:none;box-shadow:0 0 6px hsl(${ri(0, 360)},90%,60%)` }
+        document.body.appendChild(e); const d = ri(1200, 2800); const x = ri(-120, 120);
+        e.animate([{ transform: `translateY(0) translateX(0) rotate(0) scale(1)`, opacity: 1 }, { transform: `translateY(${ri(85, 105)}vh) translateX(${x}px) rotate(${ri(400, 1200)}deg) scale(0.3)`, opacity: 0 }], { duration: d, easing: 'cubic-bezier(.25,.46,.45,.94)' });
+        setTimeout(() => e.remove(), d)
+      }
+    }
+    function showStart() {
+      const card = document.getElementById('gameCard');
+      const sample = shuffle([...CHARS]).slice(0, 6);
+      card.innerHTML = `<div class="start-screen">
+    <h2>⚔️ Ecuaciones Clash Royale ⚔️</h2>
+    <div class="chars">${sample.map(c => `<img src="${CDN}${c.id}.png" alt="${c.name}">`).join('')}</div>
+    <ul class="info-list">
+      <li>12 rondas con dificultad progresiva</li>
+      <li>Nivel 1: Sumas</li>
+      <li>Nivel 2: Sumas y restas</li>
+      <li>Nivel 3: Multiplicaciones</li>
+      <li>Nivel 4: Multiplicación y división</li>
+      <li>Nivel 5: Raíz cuadrada</li>
+    </ul>
+    <button class="start-btn" onclick="renderPuzzle()">¡Comenzar Batalla!</button>
+  </div>`;
+    }
+    showStart();
+    // Background particles
+    const bp = document.getElementById('bgPart');
+    for (let i = 0; i < 20; i++) { const s = document.createElement('span'); s.style.left = ri(0, 100) + '%'; s.style.animationDuration = ri(8, 20) + 's'; s.style.animationDelay = ri(0, 15) + 's'; s.style.width = s.style.height = ri(2, 5) + 'px'; s.style.background = `hsla(${ri(30, 50)},90%,60%,${Math.random() * .3 + .1})`; bp.appendChild(s) }
+  </script>
+</body>
+
+</html>
